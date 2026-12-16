@@ -372,6 +372,8 @@ label {
 
 .ai-settings[open] > * + * {
   margin-top: var(--space-2);
+}
+
 /* ---- Best time finder ---- */
 .best-time {
   display: grid;
