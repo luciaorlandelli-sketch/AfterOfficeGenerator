@@ -1,0 +1,176 @@
+import { isValidTimeZone } from '../state';
+
+export interface City {
+  name: string;
+  country: string;
+  timeZone: string;
+}
+
+/** Curated major cities mapped to IANA time zones. For anywhere else, users pick a time zone directly. */
+export const CITIES: City[] = [
+  // North America
+  { name: 'Portland', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'Seattle', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'San Francisco', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'Los Angeles', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'San Diego', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'Las Vegas', country: 'USA', timeZone: 'America/Los_Angeles' },
+  { name: 'Vancouver', country: 'Canada', timeZone: 'America/Vancouver' },
+  { name: 'Phoenix', country: 'USA', timeZone: 'America/Phoenix' },
+  { name: 'Denver', country: 'USA', timeZone: 'America/Denver' },
+  { name: 'Salt Lake City', country: 'USA', timeZone: 'America/Denver' },
+  { name: 'Calgary', country: 'Canada', timeZone: 'America/Edmonton' },
+  { name: 'Chicago', country: 'USA', timeZone: 'America/Chicago' },
+  { name: 'Austin', country: 'USA', timeZone: 'America/Chicago' },
+  { name: 'Dallas', country: 'USA', timeZone: 'America/Chicago' },
+  { name: 'Houston', country: 'USA', timeZone: 'America/Chicago' },
+  { name: 'Minneapolis', country: 'USA', timeZone: 'America/Chicago' },
+  { name: 'Mexico City', country: 'Mexico', timeZone: 'America/Mexico_City' },
+  { name: 'Guadalajara', country: 'Mexico', timeZone: 'America/Mexico_City' },
+  { name: 'Monterrey', country: 'Mexico', timeZone: 'America/Monterrey' },
+  { name: 'New York', country: 'USA', timeZone: 'America/New_York' },
+  { name: 'Boston', country: 'USA', timeZone: 'America/New_York' },
+  { name: 'Washington DC', country: 'USA', timeZone: 'America/New_York' },
+  { name: 'Miami', country: 'USA', timeZone: 'America/New_York' },
+  { name: 'Atlanta', country: 'USA', timeZone: 'America/New_York' },
+  { name: 'Toronto', country: 'Canada', timeZone: 'America/Toronto' },
+  { name: 'Montreal', country: 'Canada', timeZone: 'America/Toronto' },
+  { name: 'Halifax', country: 'Canada', timeZone: 'America/Halifax' },
+  { name: 'Anchorage', country: 'USA', timeZone: 'America/Anchorage' },
+  { name: 'Honolulu', country: 'USA', timeZone: 'Pacific/Honolulu' },
+  // Central America & Caribbean
+  { name: 'Guatemala City', country: 'Guatemala', timeZone: 'America/Guatemala' },
+  { name: 'San José', country: 'Costa Rica', timeZone: 'America/Costa_Rica' },
+  { name: 'Panama City', country: 'Panama', timeZone: 'America/Panama' },
+  { name: 'Havana', country: 'Cuba', timeZone: 'America/Havana' },
+  { name: 'Santo Domingo', country: 'Dominican Republic', timeZone: 'America/Santo_Domingo' },
+  { name: 'San Juan', country: 'Puerto Rico', timeZone: 'America/Puerto_Rico' },
+  // South America
+  { name: 'Bogotá', country: 'Colombia', timeZone: 'America/Bogota' },
+  { name: 'Medellín', country: 'Colombia', timeZone: 'America/Bogota' },
+  { name: 'Lima', country: 'Peru', timeZone: 'America/Lima' },
+  { name: 'Quito', country: 'Ecuador', timeZone: 'America/Guayaquil' },
+  { name: 'Caracas', country: 'Venezuela', timeZone: 'America/Caracas' },
+  { name: 'La Paz', country: 'Bolivia', timeZone: 'America/La_Paz' },
+  { name: 'Santiago', country: 'Chile', timeZone: 'America/Santiago' },
+  { name: 'Buenos Aires', country: 'Argentina', timeZone: 'America/Argentina/Buenos_Aires' },
+  { name: 'Córdoba', country: 'Argentina', timeZone: 'America/Argentina/Cordoba' },
+  { name: 'Montevideo', country: 'Uruguay', timeZone: 'America/Montevideo' },
+  { name: 'Asunción', country: 'Paraguay', timeZone: 'America/Asuncion' },
+  { name: 'São Paulo', country: 'Brazil', timeZone: 'America/Sao_Paulo' },
+  { name: 'Rio de Janeiro', country: 'Brazil', timeZone: 'America/Sao_Paulo' },
+  { name: 'Brasília', country: 'Brazil', timeZone: 'America/Sao_Paulo' },
+  { name: 'Manaus', country: 'Brazil', timeZone: 'America/Manaus' },
+  // Europe
+  { name: 'Reykjavik', country: 'Iceland', timeZone: 'Atlantic/Reykjavik' },
+  { name: 'Lisbon', country: 'Portugal', timeZone: 'Europe/Lisbon' },
+  { name: 'Porto', country: 'Portugal', timeZone: 'Europe/Lisbon' },
+  { name: 'Dublin', country: 'Ireland', timeZone: 'Europe/Dublin' },
+  { name: 'London', country: 'UK', timeZone: 'Europe/London' },
+  { name: 'Edinburgh', country: 'UK', timeZone: 'Europe/London' },
+  { name: 'Manchester', country: 'UK', timeZone: 'Europe/London' },
+  { name: 'Madrid', country: 'Spain', timeZone: 'Europe/Madrid' },
+  { name: 'Barcelona', country: 'Spain', timeZone: 'Europe/Madrid' },
+  { name: 'Valencia', country: 'Spain', timeZone: 'Europe/Madrid' },
+  { name: 'Paris', country: 'France', timeZone: 'Europe/Paris' },
+  { name: 'Lyon', country: 'France', timeZone: 'Europe/Paris' },
+  { name: 'Brussels', country: 'Belgium', timeZone: 'Europe/Brussels' },
+  { name: 'Amsterdam', country: 'Netherlands', timeZone: 'Europe/Amsterdam' },
+  { name: 'Berlin', country: 'Germany', timeZone: 'Europe/Berlin' },
+  { name: 'Munich', country: 'Germany', timeZone: 'Europe/Berlin' },
+  { name: 'Hamburg', country: 'Germany', timeZone: 'Europe/Berlin' },
+  { name: 'Zurich', country: 'Switzerland', timeZone: 'Europe/Zurich' },
+  { name: 'Vienna', country: 'Austria', timeZone: 'Europe/Vienna' },
+  { name: 'Rome', country: 'Italy', timeZone: 'Europe/Rome' },
+  { name: 'Milan', country: 'Italy', timeZone: 'Europe/Rome' },
+  { name: 'Copenhagen', country: 'Denmark', timeZone: 'Europe/Copenhagen' },
+  { name: 'Oslo', country: 'Norway', timeZone: 'Europe/Oslo' },
+  { name: 'Stockholm', country: 'Sweden', timeZone: 'Europe/Stockholm' },
+  { name: 'Prague', country: 'Czechia', timeZone: 'Europe/Prague' },
+  { name: 'Warsaw', country: 'Poland', timeZone: 'Europe/Warsaw' },
+  { name: 'Kraków', country: 'Poland', timeZone: 'Europe/Warsaw' },
+  { name: 'Budapest', country: 'Hungary', timeZone: 'Europe/Budapest' },
+  { name: 'Belgrade', country: 'Serbia', timeZone: 'Europe/Belgrade' },
+  { name: 'Helsinki', country: 'Finland', timeZone: 'Europe/Helsinki' },
+  { name: 'Tallinn', country: 'Estonia', timeZone: 'Europe/Tallinn' },
+  { name: 'Riga', country: 'Latvia', timeZone: 'Europe/Riga' },
+  { name: 'Vilnius', country: 'Lithuania', timeZone: 'Europe/Vilnius' },
+  { name: 'Athens', country: 'Greece', timeZone: 'Europe/Athens' },
+  { name: 'Bucharest', country: 'Romania', timeZone: 'Europe/Bucharest' },
+  { name: 'Sofia', country: 'Bulgaria', timeZone: 'Europe/Sofia' },
+  { name: 'Kyiv', country: 'Ukraine', timeZone: 'Europe/Kiev' },
+  { name: 'Istanbul', country: 'Türkiye', timeZone: 'Europe/Istanbul' },
+  { name: 'Moscow', country: 'Russia', timeZone: 'Europe/Moscow' },
+  // Africa
+  { name: 'Casablanca', country: 'Morocco', timeZone: 'Africa/Casablanca' },
+  { name: 'Lagos', country: 'Nigeria', timeZone: 'Africa/Lagos' },
+  { name: 'Accra', country: 'Ghana', timeZone: 'Africa/Accra' },
+  { name: 'Dakar', country: 'Senegal', timeZone: 'Africa/Dakar' },
+  { name: 'Cairo', country: 'Egypt', timeZone: 'Africa/Cairo' },
+  { name: 'Nairobi', country: 'Kenya', timeZone: 'Africa/Nairobi' },
+  { name: 'Addis Ababa', country: 'Ethiopia', timeZone: 'Africa/Addis_Ababa' },
+  { name: 'Johannesburg', country: 'South Africa', timeZone: 'Africa/Johannesburg' },
+  { name: 'Cape Town', country: 'South Africa', timeZone: 'Africa/Johannesburg' },
+  { name: 'Kigali', country: 'Rwanda', timeZone: 'Africa/Kigali' },
+  // Middle East
+  { name: 'Tel Aviv', country: 'Israel', timeZone: 'Asia/Jerusalem' },
+  { name: 'Amman', country: 'Jordan', timeZone: 'Asia/Amman' },
+  { name: 'Beirut', country: 'Lebanon', timeZone: 'Asia/Beirut' },
+  { name: 'Riyadh', country: 'Saudi Arabia', timeZone: 'Asia/Riyadh' },
+  { name: 'Doha', country: 'Qatar', timeZone: 'Asia/Qatar' },
+  { name: 'Dubai', country: 'UAE', timeZone: 'Asia/Dubai' },
+  { name: 'Tehran', country: 'Iran', timeZone: 'Asia/Tehran' },
+  // Asia
+  { name: 'Karachi', country: 'Pakistan', timeZone: 'Asia/Karachi' },
+  { name: 'Lahore', country: 'Pakistan', timeZone: 'Asia/Karachi' },
+  { name: 'Bangalore', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'Mumbai', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'New Delhi', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'Hyderabad', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'Chennai', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'Pune', country: 'India', timeZone: 'Asia/Kolkata' },
+  { name: 'Colombo', country: 'Sri Lanka', timeZone: 'Asia/Colombo' },
+  { name: 'Kathmandu', country: 'Nepal', timeZone: 'Asia/Kathmandu' },
+  { name: 'Dhaka', country: 'Bangladesh', timeZone: 'Asia/Dhaka' },
+  { name: 'Almaty', country: 'Kazakhstan', timeZone: 'Asia/Almaty' },
+  { name: 'Bangkok', country: 'Thailand', timeZone: 'Asia/Bangkok' },
+  { name: 'Ho Chi Minh City', country: 'Vietnam', timeZone: 'Asia/Ho_Chi_Minh' },
+  { name: 'Hanoi', country: 'Vietnam', timeZone: 'Asia/Bangkok' },
+  { name: 'Jakarta', country: 'Indonesia', timeZone: 'Asia/Jakarta' },
+  { name: 'Bali', country: 'Indonesia', timeZone: 'Asia/Makassar' },
+  { name: 'Kuala Lumpur', country: 'Malaysia', timeZone: 'Asia/Kuala_Lumpur' },
+  { name: 'Singapore', country: 'Singapore', timeZone: 'Asia/Singapore' },
+  { name: 'Manila', country: 'Philippines', timeZone: 'Asia/Manila' },
+  { name: 'Hong Kong', country: 'China', timeZone: 'Asia/Hong_Kong' },
+  { name: 'Shanghai', country: 'China', timeZone: 'Asia/Shanghai' },
+  { name: 'Beijing', country: 'China', timeZone: 'Asia/Shanghai' },
+  { name: 'Shenzhen', country: 'China', timeZone: 'Asia/Shanghai' },
+  { name: 'Taipei', country: 'Taiwan', timeZone: 'Asia/Taipei' },
+  { name: 'Seoul', country: 'South Korea', timeZone: 'Asia/Seoul' },
+  { name: 'Tokyo', country: 'Japan', timeZone: 'Asia/Tokyo' },
+  { name: 'Osaka', country: 'Japan', timeZone: 'Asia/Tokyo' },
+  // Oceania
+  { name: 'Perth', country: 'Australia', timeZone: 'Australia/Perth' },
+  { name: 'Adelaide', country: 'Australia', timeZone: 'Australia/Adelaide' },
+  { name: 'Brisbane', country: 'Australia', timeZone: 'Australia/Brisbane' },
+  { name: 'Sydney', country: 'Australia', timeZone: 'Australia/Sydney' },
+  { name: 'Melbourne', country: 'Australia', timeZone: 'Australia/Melbourne' },
+  { name: 'Auckland', country: 'New Zealand', timeZone: 'Pacific/Auckland' },
+  { name: 'Wellington', country: 'New Zealand', timeZone: 'Pacific/Auckland' },
+  { name: 'Fiji', country: 'Fiji', timeZone: 'Pacific/Fiji' },
+];
+
+export const cityLabel = (c: City) => `${c.name}, ${c.country}`;
+
+/**
+ * Turns what the user typed ("Tokyo", "Tokyo, Japan" or an IANA zone like "Pacific/Auckland")
+ * into a location, or null when it matches neither.
+ */
+export function resolveLocation(input: string): { city?: string; timeZone: string } | null {
+  const q = input.trim().toLowerCase();
+  if (!q) return null;
+  const city = CITIES.find((c) => c.name.toLowerCase() === q || cityLabel(c).toLowerCase() === q);
+  if (city) return { city: city.name, timeZone: city.timeZone };
+  if (q.includes('/') && isValidTimeZone(input.trim())) return { timeZone: input.trim() };
+  return null;
+}
