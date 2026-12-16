@@ -285,7 +285,6 @@ label {
   }
 }
 
-<<<<<<< ours
 /* ---- Theme generator ---- */
 .theme-generator {
   display: grid;
@@ -373,6 +372,8 @@ label {
 
 .ai-settings[open] > * + * {
   margin-top: var(--space-2);
+}
+
 /* ---- Best time finder ---- */
 .best-time {
   display: grid;
@@ -512,7 +513,8 @@ label {
     align-items: center;
     column-gap: var(--space-3);
   }
-=======
+}
+
 /* ---- Invite builder ---- */
 .invite-builder {
   display: grid;
@@ -538,7 +540,6 @@ label {
   margin: 0;
   color: var(--color-green);
   font-weight: 600;
->>>>>>> theirs
 }
 
 /* ---- Placeholders for later steps ---- */
