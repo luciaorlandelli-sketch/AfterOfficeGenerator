@@ -285,6 +285,33 @@ label {
   }
 }
 
+/* ---- Invite builder ---- */
+.invite-builder {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.invite-preview {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 2px solid var(--color-surface-2);
+  border-left: 4px solid var(--color-pink);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.invite-status {
+  margin: 0;
+  color: var(--color-green);
+  font-weight: 600;
+}
+
 /* ---- Placeholders for later steps ---- */
 .placeholder {
   border: 2px dashed var(--color-muted);
