@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "@fontsource/press-start-2p": "^5.1.0",
     "luxon": "^3.5.0",
     "react": "^18.3.1",

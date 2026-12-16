@@ -285,6 +285,95 @@ label {
   }
 }
 
+/* ---- Theme generator ---- */
+.theme-generator {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.theme-card {
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-pink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-press), var(--glow-pink);
+  overflow-wrap: anywhere;
+}
+
+.theme-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.theme-name {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-yellow);
+}
+
+.theme-source {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+}
+
+.theme-source-ai {
+  color: var(--color-green);
+}
+
+.theme-source-built-in {
+  color: var(--color-cyan);
+}
+
+.theme-hype {
+  margin: var(--space-2) 0 var(--space-3);
+  font-style: italic;
+}
+
+.theme-details {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.theme-details dt {
+  margin-top: var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--color-cyan);
+}
+
+.theme-details dd {
+  margin: 0;
+}
+
+.ai-settings {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ai-settings summary {
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--color-muted);
+}
+
+.ai-settings[open] > * + * {
+  margin-top: var(--space-2);
+}
+
 /* ---- Placeholders for later steps ---- */
 .placeholder {
   border: 2px dashed var(--color-muted);
