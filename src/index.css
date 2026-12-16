@@ -285,6 +285,234 @@ label {
   }
 }
 
+<<<<<<< ours
+/* ---- Theme generator ---- */
+.theme-generator {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.theme-card {
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-pink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-press), var(--glow-pink);
+  overflow-wrap: anywhere;
+}
+
+.theme-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.theme-name {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-yellow);
+}
+
+.theme-source {
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+}
+
+.theme-source-ai {
+  color: var(--color-green);
+}
+
+.theme-source-built-in {
+  color: var(--color-cyan);
+}
+
+.theme-hype {
+  margin: var(--space-2) 0 var(--space-3);
+  font-style: italic;
+}
+
+.theme-details {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.theme-details dt {
+  margin-top: var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--color-cyan);
+}
+
+.theme-details dd {
+  margin: 0;
+}
+
+.ai-settings {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ai-settings summary {
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--color-muted);
+}
+
+.ai-settings[open] > * + * {
+  margin-top: var(--space-2);
+/* ---- Best time finder ---- */
+.best-time {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.slot-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.slot-option[aria-pressed='true'] {
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+  color: var(--color-bg);
+}
+
+.slot-summary {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-cyan);
+}
+
+.timeline-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Narrow screens: info stacked above a full-width track. Wide: info column + track, same widths so the slot band lines up. */
+.timeline-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--color-surface-2);
+  min-width: 0;
+}
+
+.timeline-axis {
+  background: transparent;
+  padding-block: 0;
+}
+
+.row-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.row-time {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  color: var(--color-green);
+}
+
+.row-label {
+  flex-basis: 100%;
+  font-style: italic;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.badge {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  padding: 2px var(--space-1);
+  border: 2px solid currentColor;
+  text-transform: uppercase;
+}
+
+.badge-perfect {
+  color: var(--color-green);
+}
+
+.badge-ok {
+  color: var(--color-yellow);
+}
+
+.badge-sacrificing {
+  color: var(--color-danger);
+}
+
+.track {
+  position: relative;
+  height: 1.5rem;
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.track-axis {
+  height: 1.25rem;
+  background: transparent;
+  overflow: visible;
+}
+
+.axis-caption {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--color-muted);
+}
+
+.axis-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.track-window,
+.track-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.track-window {
+  background: rgba(0, 240, 255, 0.3);
+}
+
+.track-slot {
+  background: var(--color-yellow);
+  opacity: 0.85;
+  box-shadow: var(--glow-yellow);
+}
+
+@media (min-width: 640px) {
+  .timeline-row {
+    grid-template-columns: 15rem 1fr;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+=======
 /* ---- Invite builder ---- */
 .invite-builder {
   display: grid;
@@ -310,6 +538,7 @@ label {
   margin: 0;
   color: var(--color-green);
   font-weight: 600;
+>>>>>>> theirs
 }
 
 /* ---- Placeholders for later steps ---- */
