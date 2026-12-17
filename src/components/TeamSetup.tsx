@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DateTime } from 'luxon';
 import { useAppState, type Participant } from '../state';
 import { CITIES, cityLabel, resolveLocation } from '../data/cities';
+import { parsePlayerList } from '../importList';
+import { sacrificeCounts } from '../sacrifices';
+import { bleep } from '../sound';
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 
@@ -78,6 +81,59 @@ function useNow() {
   return now;
 }
 
+function ImportList() {
+  const { addParticipants } = useAppState();
+  const [text, setText] = useState('');
+  const [problems, setProblems] = useState<string[]>([]);
+  const [added, setAdded] = useState(0);
+  const preview = parsePlayerList(text);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const { players, problems } = parsePlayerList(text);
+    if (players.length) {
+      addParticipants(players);
+      bleep('success');
+    }
+    setAdded(players.length);
+    setProblems(problems);
+    // Keep only the lines that need fixing in the box.
+    setText(problems.length ? text.split(/[\n;]/).filter((l) => l.trim() && !parsePlayerList(l).players.length).join('\n') : '');
+  }
+
+  return (
+    <details className="import-list">
+      <summary>📋 Paste a whole list</summary>
+      <form onSubmit={submit} className="import-form">
+        <label>
+          One player per line: name, then city or time zone
+          <textarea
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setAdded(0);
+              setProblems([]);
+            }}
+            rows={4}
+            placeholder={'Ana, Madrid\nTom - Tokyo\nKai: Pacific/Auckland'}
+          />
+        </label>
+        <div className="form-actions">
+          <button type="submit" className="btn btn-primary" disabled={preview.players.length === 0}>
+            Add {preview.players.length || ''} {preview.players.length === 1 ? 'player' : 'players'}
+          </button>
+        </div>
+        {added > 0 && <p className="invite-status" role="status">Added {added} {added === 1 ? 'player' : 'players'}!</p>}
+        {problems.length > 0 && (
+          <ul className="form-error import-problems" role="alert">
+            {problems.map((p) => <li key={p}>{p}</li>)}
+          </ul>
+        )}
+      </form>
+    </details>
+  );
+}
+
 /** ☀ daytime, 🍹 inside the 17:00–20:00 after-office window, ☾ night. */
 function timeIcon(hour: number): { icon: string; label: string } {
   if (hour >= 17 && hour < 20) return { icon: '🍹', label: 'after-office time' };
@@ -86,8 +142,9 @@ function timeIcon(hour: number): { icon: string; label: string } {
 }
 
 export default function TeamSetup() {
-  const { team, addParticipant, updateParticipant, removeParticipant, restoreParticipant, resetToDemoTeam } =
+  const { team, addParticipant, updateParticipant, removeParticipant, restoreParticipant, resetToDemoTeam, sacrificeLog } =
     useAppState();
+  const debts = sacrificeCounts(sacrificeLog, team);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [removed, setRemoved] = useState<{ p: Participant; index: number } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -109,6 +166,7 @@ export default function TeamSetup() {
   function remove(p: Participant) {
     setRemoved({ p, index: team.findIndex((x) => x.id === p.id) });
     removeParticipant(p.id);
+    bleep('click');
   }
 
   function reset() {
@@ -153,7 +211,17 @@ export default function TeamSetup() {
                   </span>
                   <div className="member-info">
                     <span className="member-name">{p.name}</span>
-                    <span className="member-place">{p.city ?? p.timeZone}</span>
+                    <span className="member-place">
+                      {p.city ?? p.timeZone}
+                      {debts[p.id] > 0 && (
+                        <span
+                          className="sacrifice-chip"
+                          title={`Took a bad slot ${debts[p.id]}× for the team: we'll go easier on them next time`}
+                        >
+                          🛡×{debts[p.id]}
+                        </span>
+                      )}
+                    </span>
                   </div>
                   <span className="member-clock" title={`${p.timeZone}: ${label}`}>
                     <span className="member-clock-icon" aria-hidden="true">{icon}</span>
@@ -207,7 +275,14 @@ export default function TeamSetup() {
 
       <div className="add-player">
         <h3 className="subheading">+ Add a player</h3>
-        <ParticipantForm submitLabel="Add player" onSubmit={addParticipant} />
+        <ParticipantForm
+          submitLabel="Add player"
+          onSubmit={(p) => {
+            addParticipant(p);
+            bleep('success');
+          }}
+        />
+        <ImportList />
       </div>
 
       <button

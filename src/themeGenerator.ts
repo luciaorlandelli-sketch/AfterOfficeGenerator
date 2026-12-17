@@ -109,3 +109,18 @@ export async function generateTheme(apiKey: string | null, teamSize: number, pre
   }
   return { theme: builtInTheme(previous?.name), fellBack: apiKey !== null };
 }
+
+export type ThemePart = 'icebreaker' | 'mainActivity' | 'dressCode';
+export type ThemeLocks = Record<ThemePart, boolean>;
+export const NO_LOCKS: ThemeLocks = { icebreaker: false, mainActivity: false, dressCode: false };
+
+/** Keeps the locked parts of `previous` in the freshly shuffled theme. */
+export function applyLocks(next: Theme, previous: Theme | null, locks: ThemeLocks): Theme {
+  if (!previous) return next;
+  return {
+    ...next,
+    icebreaker: locks.icebreaker ? previous.icebreaker : next.icebreaker,
+    mainActivity: locks.mainActivity ? previous.mainActivity : next.mainActivity,
+    dressCode: locks.dressCode ? previous.dressCode : next.dressCode,
+  };
+}

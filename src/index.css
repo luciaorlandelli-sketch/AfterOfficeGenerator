@@ -1005,3 +1005,423 @@ input[aria-invalid='true'] {
     transition: none !important;
   }
 }
+
+/* ================= Fun features ================= */
+
+.link-button {
+  margin-left: var(--space-2);
+  padding: 0;
+  font: inherit;
+  color: var(--color-cyan);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+textarea {
+  width: 100%;
+  padding: var(--space-2);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 2px solid var(--color-surface-2);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+
+textarea:focus-visible {
+  border-color: var(--color-cyan);
+}
+
+/* ---- Status bar: countdown + sound ---- */
+.countdown {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--color-green);
+  white-space: nowrap;
+}
+
+.countdown-live {
+  color: var(--color-pink);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.countdown-over {
+  color: var(--color-muted);
+}
+
+.status-sound {
+  flex: none;
+}
+
+/* ---- Shared plan banner ---- */
+.shared-banner {
+  max-width: 48rem;
+  margin: 0 auto var(--space-4);
+  padding: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-green);
+  border-radius: var(--radius);
+  animation: pop-in 0.3s ease-out;
+}
+
+.shared-banner p {
+  margin: 0;
+}
+
+/* ---- Confetti ---- */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.confetti-piece:nth-child(3n) {
+  width: 6px;
+  height: 12px;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(540deg);
+  }
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+/* ---- Team: import + sacrifice chip ---- */
+.import-list summary,
+.slot-custom .slot-rank {
+  cursor: pointer;
+}
+
+.import-list summary {
+  width: fit-content;
+  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: var(--color-cyan);
+}
+
+.import-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.import-problems {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+.sacrifice-chip {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  font-size: 0.75rem;
+  color: var(--color-yellow);
+  border: 1px solid rgba(255, 230, 0, 0.5);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+/* ---- Best time: custom slot + fair play ---- */
+.slot-custom {
+  border-style: dashed;
+  border-color: var(--color-muted);
+}
+
+.slot-custom-active {
+  border-style: solid;
+  border-color: var(--color-yellow);
+  box-shadow: var(--shadow-press), var(--glow-yellow);
+}
+
+.slot-custom input {
+  min-height: 36px;
+  padding: 0 var(--space-1);
+  font-size: 0.85rem;
+  color-scheme: dark;
+}
+
+.fair-play {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.fair-play strong {
+  color: var(--color-yellow);
+}
+
+/* ---- Theme locks ---- */
+.theme-details dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lock {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 0.9rem;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.lock:hover,
+.lock-on {
+  opacity: 1;
+}
+
+.lock-on {
+  border-color: var(--color-yellow);
+  box-shadow: var(--glow-yellow);
+}
+
+/* ---- Invite: formats, actions, host ---- */
+.format-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: 2px solid var(--color-surface-2);
+}
+
+.format-tab {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--color-muted);
+  background: transparent;
+  border: 2px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  cursor: pointer;
+}
+
+.format-tab[aria-selected='true'] {
+  color: var(--color-yellow);
+  background: var(--color-surface-2);
+  border-color: var(--color-surface-2);
+}
+
+.invite-builder .form-actions .btn {
+  flex: 1 1 12rem;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.host-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 2px dashed var(--color-pink);
+  border-radius: var(--radius);
+}
+
+.host-cta > div {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 14rem;
+}
+
+/* ---- Host mode overlay ---- */
+.host-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-bg);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  overflow-y: auto;
+  animation: pop-in 0.25s ease-out;
+}
+
+.host-overlay:focus {
+  outline: none;
+}
+
+.host-top,
+.host-nav {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.host-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: var(--color-muted);
+}
+
+.host-steps li {
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-surface-2);
+}
+
+.host-steps .host-step-done {
+  color: var(--color-green);
+}
+
+.host-steps .host-step-current {
+  color: var(--color-bg);
+  background: var(--color-yellow);
+  border-color: var(--color-yellow);
+}
+
+.host-body {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  align-self: center;
+  display: grid;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.host-label {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: var(--color-cyan);
+}
+
+.host-title {
+  font-size: clamp(1.1rem, 5vw, 2rem);
+  color: var(--color-yellow);
+  text-shadow: 3px 3px 0 var(--color-pink);
+}
+
+.host-text {
+  margin: 0;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+}
+
+.host-timer-wrap {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+
+.host-timer {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(2.5rem, 14vw, 6rem);
+  color: var(--color-green);
+  text-shadow: 0 0 18px rgba(57, 255, 20, 0.5);
+}
+
+.host-timer-done {
+  color: var(--color-pink);
+  font-size: clamp(1.5rem, 8vw, 3.5rem);
+  animation: blink 0.8s steps(2, start) infinite;
+}
+
+.host-progress {
+  width: 100%;
+  height: 12px;
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-surface-2);
+}
+
+.host-progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-green);
+  transition: width 1s linear;
+}
+
+.host-timer-actions {
+  justify-content: center;
+}
+
+.host-timer-actions .btn-ghost {
+  justify-self: auto;
+}
+
+/* ---- Phones: give names room ---- */
+@media (max-width: 480px) {
+  .step {
+    padding: var(--space-3) var(--space-2);
+  }
+  .team-member {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+  .member-actions {
+    gap: var(--space-1);
+  }
+  .btn-icon {
+    width: 32px;
+    min-height: 32px;
+  }
+  .member-time {
+    font-size: 0.75rem;
+  }
+  .member-clock-icon {
+    font-size: 0.85rem;
+  }
+  .status-bar {
+    padding-inline: var(--space-2);
+  }
+  .status-cta {
+    padding-inline: var(--space-2);
+  }
+  .add-player {
+    padding: var(--space-2);
+  }
+}

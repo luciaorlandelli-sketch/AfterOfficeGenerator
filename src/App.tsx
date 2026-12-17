@@ -4,6 +4,8 @@ import TeamSetup from './components/TeamSetup';
 import BestTimeFinder from './components/BestTimeFinder';
 import ThemeGenerator from './components/ThemeGenerator';
 import InviteBuilder from './components/InviteBuilder';
+import Confetti from './components/Confetti';
+import Countdown from './components/Countdown';
 import { useAppState } from './state';
 
 function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: ReactNode }) {
@@ -22,7 +24,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done: bo
 
 /** Sticky "mission status" bar: what's chosen so far, with a jump to the invite. */
 function StatusBar() {
-  const { team, selectedSlot, theme } = useAppState();
+  const { team, selectedSlot, theme, soundOn, toggleSound } = useAppState();
   const when = selectedSlot
     ? DateTime.fromISO(selectedSlot.startUtc).setLocale('en').toFormat('ccc d LLL, HH:mm')
     : '—';
@@ -35,15 +37,46 @@ function StatusBar() {
       <a href="#step-2-section" className="status-item">
         <span className="status-label">When · your time</span>
         <span className="status-value">{when}</span>
+        {selectedSlot && <Countdown slot={selectedSlot} />}
       </a>
       <a href="#step-3-section" className="status-item status-item-theme">
         <span className="status-label">Vibe</span>
         <span className="status-value">{theme?.name ?? '—'}</span>
       </a>
+      <button
+        type="button"
+        className="btn btn-icon status-sound"
+        onClick={toggleSound}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? 'Sound on: click to mute' : 'Sound off: click to turn on'}
+        title={soundOn ? 'Sound on' : 'Sound off'}
+      >
+        {soundOn ? '🔊' : '🔇'}
+      </button>
       <a href="#step-4-section" className="btn btn-primary btn-small status-cta">
         Invite ▸
       </a>
     </nav>
+  );
+}
+
+function SharedBanner() {
+  const { viewingShared, dismissShared, restoreOwnSquad } = useAppState();
+  if (!viewingShared) return null;
+  return (
+    <div className="shared-banner" role="status">
+      <p>
+        <strong>📨 A plan was shared with you.</strong> It's loaded below; any changes stay on this device.
+      </p>
+      <div className="form-actions">
+        <button type="button" className="btn btn-small" onClick={dismissShared}>
+          Got it
+        </button>
+        <button type="button" className="btn btn-small btn-ghost" onClick={restoreOwnSquad}>
+          Back to my own squad
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -60,6 +93,8 @@ export default function App() {
         </p>
       </header>
       <StatusBar />
+      <SharedBanner />
+      <Confetti />
       <main id="main" className="steps">
         <Step n={1} title="Assemble your squad" done={team.length > 1}>
           <TeamSetup />

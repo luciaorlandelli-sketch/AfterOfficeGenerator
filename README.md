@@ -18,6 +18,18 @@ npm run dev       # start the dev server, then open the URL it prints (usually h
 
 The page opens with a 5-person demo team so you can try it instantly. Your team is saved in your browser's localStorage (`afterhours.team.v1`); "Reset to demo team" brings the demo back.
 
+## Features
+
+- **Share link**: "Copy share link" puts the squad, time and theme in the link's `#plan=…` part (never sent to a server). Opening it loads the plan, with a banner to go back to your own squad.
+- **Countdown** to the party in the sticky status bar, then "LIVE NOW" during the hour.
+- **Pick your own time**: besides the 4 suggestions, choose any date and time and see how it scores.
+- **Invite formats**: Email, Slack (`*bold*`), Teams / Discord (`**bold**`) and Short, plus `.ics` download and a Google Calendar link.
+- **Host mode**: a full-screen run-of-show (welcome, 10-min icebreaker, 30-min main activity, wrap-up) with a timer. Esc exits.
+- **Sound and confetti**: chiptune bleeps (off by default, 🔇/🔊 in the status bar) and confetti when a slot suits everyone.
+- **Theme locks**: 🔓 lock the icebreaker, main activity or dress code you like; Shuffle changes the rest.
+- **Fair play tracker**: copying, downloading or sharing the invite records who had to sacrifice (localStorage `afterhours.sacrifices.v1`); next time, among equally good slots, the one that spares them ranks first.
+- **Paste a whole list**: one player per line, `Ana, Madrid`, `Tom - Tokyo` or `Kai: Pacific/Auckland`.
+
 ## AI themes (optional)
 
 The theme generator works out of the box with a built-in library of 20+ themes, mixed with extra icebreakers and props so Shuffle keeps giving new combinations. No key, no account and no network are needed.

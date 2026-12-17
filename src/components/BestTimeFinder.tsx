@@ -1,6 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { DateTime } from 'luxon';
 import { useAppState } from '../state';
+import { sacrificeCounts } from '../sacrifices';
+import { bleep, celebrate } from '../sound';
 import { formatUtc, rankSlots, scoreSlot, toSelectedSlot, SLOT_MINUTES, type ParticipantFit, type SlotScore } from '../bestTime';
 
 // The timeline is a common UTC axis: 12 hours either side of the slot start.
@@ -42,19 +44,53 @@ function Track({ fit, axisStart }: { fit: ParticipantFit; axisStart: DateTime })
 }
 
 export default function BestTimeFinder() {
-  const { team, selectedSlot, setSelectedSlot } = useAppState();
-  const options = useMemo(() => rankSlots(team, DateTime.now(), 4), [team]);
+  const { team, selectedSlot, setSelectedSlot, sacrificeLog, clearSacrifices } = useAppState();
+  const debts = sacrificeCounts(sacrificeLog, team);
+  // Rank with the tracker as it was when the squad last changed, so logging a sacrifice never reshuffles the cards.
+  const debtsRef = useRef(debts);
+  const options = useMemo(() => {
+    debtsRef.current = debts;
+    return rankSlots(team, DateTime.now(), 4, debtsRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [team]);
 
+  // Pick the best slot whenever the squad changes, but keep a slot that came with a share link.
+  const teamKey = team.map((p) => `${p.id}@${p.timeZone}`).join('|');
+  const lastTeamKey = useRef<string | null>(null);
   useEffect(() => {
+    if (lastTeamKey.current === teamKey) return;
+    const firstRun = lastTeamKey.current === null;
+    lastTeamKey.current = teamKey;
+    if (firstRun && selectedSlot) return;
     setSelectedSlot(team.length > 0 ? toSelectedSlot(options[0]) : null);
-  }, [options, team.length, setSelectedSlot]);
+  }, [teamKey, options, team.length, selectedSlot, setSelectedSlot]);
+
+  const current = scoreSlot(team, selectedSlot?.startUtc ?? options[0]?.startUtc ?? DateTime.utc().toISO()!);
+
+  // A flawless slot (nobody sacrificing, more than one player) earns confetti, once per slot.
+  const celebrated = useRef<string | null>(null);
+  useEffect(() => {
+    if (team.length > 1 && current.sacrificing === 0 && celebrated.current !== current.startUtc) {
+      if (celebrated.current !== null) celebrate();
+      celebrated.current = current.startUtc;
+    } else if (current.sacrificing > 0) {
+      celebrated.current = '';
+    }
+  }, [current.startUtc, current.sacrificing, team.length]);
 
   if (team.length === 0) {
     return <p className="hint">Add at least one player in step 1 and we'll find your golden hour.</p>;
   }
 
-  const current = scoreSlot(team, selectedSlot?.startUtc ?? options[0].startUtc);
   const axisStart = DateTime.fromISO(current.startUtc, { zone: 'utc' }).minus({ hours: AXIS_HOURS / 2 });
+  const isCustom = !options.some((o) => o.startUtc === current.startUtc);
+  const customValue = inMyZone(current.startUtc).toFormat("yyyy-LL-dd'T'HH:mm");
+  const anyDebt = Object.values(debts).some((n) => n > 0);
+
+  function pick(startUtc: string) {
+    setSelectedSlot({ startUtc, durationMinutes: SLOT_MINUTES });
+    bleep('click');
+  }
 
   const mine = inMyZone(current.startUtc);
   const allHappy = current.sacrificing === 0;
@@ -75,7 +111,7 @@ export default function BestTimeFinder() {
               type="button"
               className={`slot-option${i === 0 ? ' slot-option-best' : ''}`}
               aria-pressed={o.startUtc === current.startUtc}
-              onClick={() => setSelectedSlot(toSelectedSlot(o))}
+              onClick={() => pick(o.startUtc)}
             >
               <span className="slot-rank">{i === 0 ? '★ Best' : `Option ${i + 1}`}</span>
               <span className="slot-when">{t.toFormat('ccc d LLL')}</span>
@@ -84,6 +120,20 @@ export default function BestTimeFinder() {
             </button>
           );
         })}
+        <label className={`slot-option slot-custom${isCustom ? ' slot-custom-active' : ''}`}>
+          <span className="slot-rank">{isCustom ? '✎ Your pick' : '✎ Pick your own'}</span>
+          <input
+            type="datetime-local"
+            value={customValue}
+            step={1800}
+            onChange={(e) => {
+              const t = DateTime.fromISO(e.target.value);
+              if (t.isValid) pick(t.toUTC().toISO()!);
+            }}
+            aria-label="Pick your own date and time (your time zone)"
+          />
+          {isCustom && <Score s={current} />}
+        </label>
       </div>
 
       <div className={`slot-summary${allHappy ? ' slot-summary-happy' : ''}`} role="status">
@@ -96,6 +146,16 @@ export default function BestTimeFinder() {
             : `${current.perfect} of ${team.length} in their ideal window, ${current.sacrificing} ${current.sacrificing === 1 ? 'hero' : 'heroes'} taking one for the team.`}
         </span>
       </div>
+
+      <p className="fair-play">
+        🛡 <strong>Fair play:</strong> when you copy, download or share the invite we remember who sacrificed, and
+        next time we favour slots that go easier on them.
+        {anyDebt && (
+          <button type="button" className="link-button" onClick={clearSacrifices}>
+            Forget history
+          </button>
+        )}
+      </p>
 
       <ul className="legend" aria-label="Timeline legend">
         <li><span className="legend-swatch legend-slot" /> The after-office</li>
@@ -119,6 +179,11 @@ export default function BestTimeFinder() {
               <div className="row-info">
                 <span className="member-name">{fit.participant.name}</span>
                 <span className="member-place">{fit.participant.city ?? fit.participant.timeZone}</span>
+                {debts[fit.participant.id] > 0 && (
+                  <span className="sacrifice-chip" title="Times this player already took a bad slot">
+                    🛡×{debts[fit.participant.id]}
+                  </span>
+                )}
                 <span className="row-time">{fit.local.setLocale('en').toFormat('ccc HH:mm')}</span>
                 <span className={`badge badge-${fit.status}`}>
                   {fit.status}

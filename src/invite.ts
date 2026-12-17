@@ -88,3 +88,48 @@ export function buildIcs(slot: SelectedSlot, theme: Theme, inviteText: string, n
 export function icsFileName(slot: SelectedSlot): string {
   return `after-hours-${DateTime.fromISO(slot.startUtc).toISODate()}.ics`;
 }
+
+// ---- Other formats ----
+
+/** Chat flavoured with emoji: Slack bolds *text*, Teams and Discord bold **text**. */
+export function buildChatText(
+  team: Participant[],
+  slot: SelectedSlot,
+  theme: Theme,
+  funMessage: string,
+  style: 'slack' | 'teams',
+): string {
+  const b = (t: string) => (style === 'slack' ? `*${t}*` : `**${t}**`);
+  return [
+    `🕹️ ${b(`After Hours: ${theme.name}`)}`,
+    `_${theme.hype}_`,
+    '',
+    funMessage,
+    '',
+    `⏰ ${b('When')} (${slot.durationMinutes} min, your local time)`,
+    ...team.map((p) => `• ${participantLine(p, slot.startUtc)}`),
+    '',
+    `🧊 ${b('Icebreaker')} (${theme.icebreaker.minutes} min): ${theme.icebreaker.title}. ${theme.icebreaker.description}`,
+    `🎮 ${b('Main activity')} (${theme.mainActivity.minutes} min): ${theme.mainActivity.title}. ${theme.mainActivity.description}`,
+    `👕 ${b('Dress code / prop:')} ${theme.dressCode}`,
+  ].join('\n');
+}
+
+/** One or two lines, for a quick nudge or an SMS. */
+export function buildShortText(slot: SelectedSlot, theme: Theme): string {
+  const start = DateTime.fromISO(slot.startUtc, { zone: 'utc' }).setLocale('en');
+  return `After Hours: ${theme.name} 🎉 ${start.toFormat('ccc d LLL, HH:mm')} UTC (${slot.durationMinutes} min). ${theme.hype} Dress code: ${theme.dressCode}.`;
+}
+
+/** A link that opens Google Calendar's "new event" page already filled in. */
+export function googleCalendarUrl(slot: SelectedSlot, theme: Theme, details: string): string {
+  const start = DateTime.fromISO(slot.startUtc, { zone: 'utc' });
+  const end = start.plus({ minutes: slot.durationMinutes });
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `After Hours: ${theme.name}`,
+    dates: `${icsDate(start)}/${icsDate(end)}`,
+    details,
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}

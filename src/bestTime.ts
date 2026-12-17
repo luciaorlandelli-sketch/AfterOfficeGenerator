@@ -29,6 +29,8 @@ export interface SlotScore {
   perfect: number;
   ok: number;
   sacrificing: number;
+  /** Past sacrifices of the people sacrificing in this slot (0 without a tracker). */
+  debt: number;
   distance: number;
   fits: ParticipantFit[];
 }
@@ -75,7 +77,7 @@ export function evaluateParticipant(participant: Participant, startUtc: string):
   return { participant, local, status, reason, distance, label };
 }
 
-export function scoreSlot(team: Participant[], startUtc: string): SlotScore {
+export function scoreSlot(team: Participant[], startUtc: string, debts: Record<string, number> = {}): SlotScore {
   const fits = team.map((p) => evaluateParticipant(p, startUtc));
   const count = (s: Status) => fits.filter((f) => f.status === s).length;
   return {
@@ -83,23 +85,27 @@ export function scoreSlot(team: Participant[], startUtc: string): SlotScore {
     perfect: count('perfect'),
     ok: count('ok'),
     sacrificing: count('sacrificing'),
+    debt: fits.reduce((sum, f) => sum + (f.status === 'sacrificing' ? debts[f.participant.id] ?? 0 : 0), 0),
     distance: fits.reduce((sum, f) => sum + f.distance, 0),
     fits,
   };
 }
 
-/** Every 30-minute start in the next 7 days, best first: most perfect, most ok, least distance, earliest. */
-export function rankSlots(team: Participant[], now: DateTime, count: number): SlotScore[] {
+/**
+ * Every 30-minute start in the next 7 days, best first: most perfect, most ok, then (with a sacrifice
+ * tracker) the slot that asks least of people who already sacrificed, least distance, earliest.
+ */
+export function rankSlots(team: Participant[], now: DateTime, count: number, debts: Record<string, number> = {}): SlotScore[] {
   const from = now.toUTC();
   const until = from.plus({ days: SEARCH_DAYS });
   let t = from.startOf('hour');
   while (t < from) t = t.plus({ minutes: STEP_MINUTES });
 
   const slots: SlotScore[] = [];
-  for (; t < until; t = t.plus({ minutes: STEP_MINUTES })) slots.push(scoreSlot(team, t.toISO()!));
+  for (; t < until; t = t.plus({ minutes: STEP_MINUTES })) slots.push(scoreSlot(team, t.toISO()!, debts));
 
   return slots
-    .sort((a, b) => b.perfect - a.perfect || b.ok - a.ok || a.distance - b.distance || a.startUtc.localeCompare(b.startUtc))
+    .sort((a, b) => b.perfect - a.perfect || b.ok - a.ok || a.debt - b.debt || a.distance - b.distance || a.startUtc.localeCompare(b.startUtc))
     .slice(0, count);
 }
 
