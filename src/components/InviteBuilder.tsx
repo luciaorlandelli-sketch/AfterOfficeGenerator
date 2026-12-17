@@ -44,7 +44,7 @@ export default function InviteBuilder() {
 
   return (
     <div className="invite-builder">
-      <h3 className="subheading">Your invite</h3>
+      <p className="step-intro">Everyone's local time is already in it. Copy it into your team chat, or add it to a calendar.</p>
       {text ? (
         <pre ref={previewRef} className="invite-preview" aria-label="Invite preview">{text}</pre>
       ) : (
@@ -52,10 +52,10 @@ export default function InviteBuilder() {
       )}
       <div className="form-actions">
         <button type="button" className="btn btn-primary" onClick={copyInvite} disabled={!text}>
-          Copy invite
+          {status.text === text && status.message.startsWith('Invite copied') ? '✓ Copied!' : '⧉ Copy invite'}
         </button>
         <button type="button" className="btn" onClick={downloadIcs} disabled={!text}>
-          Download .ics
+          📅 Add to calendar (.ics)
         </button>
       </div>
       {status.message && status.text === text && (

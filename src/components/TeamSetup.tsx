@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { DateTime } from 'luxon';
 import { useAppState, type Participant } from '../state';
 import { CITIES, cityLabel, resolveLocation } from '../data/cities';
@@ -19,6 +19,7 @@ function ParticipantForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [where, setWhere] = useState(initial ? (initial.city ?? initial.timeZone) : '');
   const [error, setError] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,6 +30,7 @@ function ParticipantForm({
     if (!initial) {
       setName('');
       setWhere('');
+      nameRef.current?.focus();
     }
     setError('');
   }
@@ -37,7 +39,14 @@ function ParticipantForm({
     <form className="participant-form" onSubmit={handleSubmit} noValidate>
       <label>
         Name
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name" />
+        <input
+          ref={nameRef}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Player name"
+          autoFocus={!!initial}
+          aria-invalid={error === 'Every player needs a name.'}
+        />
       </label>
       <label>
         City or time zone
@@ -69,11 +78,46 @@ function useNow() {
   return now;
 }
 
+/** ☀ daytime, 🍹 inside the 17:00–20:00 after-office window, ☾ night. */
+function timeIcon(hour: number): { icon: string; label: string } {
+  if (hour >= 17 && hour < 20) return { icon: '🍹', label: 'after-office time' };
+  if (hour >= 7 && hour < 17) return { icon: '☀', label: 'daytime' };
+  return { icon: '☾', label: 'night' };
+}
+
 export default function TeamSetup() {
-  const { team, addParticipant, updateParticipant, removeParticipant, resetToDemoTeam } = useAppState();
+  const { team, addParticipant, updateParticipant, removeParticipant, restoreParticipant, resetToDemoTeam } =
+    useAppState();
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [removed, setRemoved] = useState<{ p: Participant; index: number } | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
   const now = useNow();
   const lastOne = team.length === 1;
+
+  // The undo offer and the reset confirmation both expire on their own.
+  useEffect(() => {
+    if (!removed) return;
+    const t = setTimeout(() => setRemoved(null), 8000);
+    return () => clearTimeout(t);
+  }, [removed]);
+  useEffect(() => {
+    if (!confirmReset) return;
+    const t = setTimeout(() => setConfirmReset(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmReset]);
+
+  function remove(p: Participant) {
+    setRemoved({ p, index: team.findIndex((x) => x.id === p.id) });
+    removeParticipant(p.id);
+  }
+
+  function reset() {
+    if (!confirmReset) return setConfirmReset(true);
+    resetToDemoTeam();
+    setConfirmReset(false);
+    setRemoved(null);
+    setEditingId(null);
+  }
 
   return (
     <div className="team-setup">
@@ -82,54 +126,96 @@ export default function TeamSetup() {
         {TIME_ZONES.map((tz) => <option key={tz} value={tz} />)}
       </datalist>
 
+      <p className="step-intro">
+        Who's coming? Add everyone's city: the clock shows what time it is for them right now.
+      </p>
+
       <ul className="team-list">
-        {team.map((p) => (
-          <li key={p.id} className="team-member">
-            {editingId === p.id ? (
-              <ParticipantForm
-                initial={p}
-                submitLabel="Save"
-                onSubmit={(changes) => {
-                  updateParticipant(p.id, { city: undefined, ...changes });
-                  setEditingId(null);
-                }}
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <>
-                <div className="member-info">
-                  <span className="member-name">{p.name}</span>
-                  <span className="member-place">{p.city ?? p.timeZone}</span>
-                </div>
-                <span className="member-time" title={p.timeZone}>
-                  {now.setZone(p.timeZone).toFormat('HH:mm')}
-                </span>
-                <div className="member-actions">
-                  <button type="button" className="btn btn-small" onClick={() => setEditingId(p.id)}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-small"
-                    onClick={() => removeParticipant(p.id)}
-                    disabled={lastOne}
-                    aria-label={`Remove ${p.name}`}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </>
-            )}
-          </li>
-        ))}
+        {team.map((p) => {
+          const local = now.setZone(p.timeZone);
+          const { icon, label } = timeIcon(local.hour);
+          return (
+            <li key={p.id} className={`team-member${editingId === p.id ? ' team-member-editing' : ''}`}>
+              {editingId === p.id ? (
+                <ParticipantForm
+                  initial={p}
+                  submitLabel="Save"
+                  onSubmit={(changes) => {
+                    updateParticipant(p.id, { city: undefined, ...changes });
+                    setEditingId(null);
+                  }}
+                  onCancel={() => setEditingId(null)}
+                />
+              ) : (
+                <>
+                  <span className="member-avatar" aria-hidden="true">
+                    {p.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <div className="member-info">
+                    <span className="member-name">{p.name}</span>
+                    <span className="member-place">{p.city ?? p.timeZone}</span>
+                  </div>
+                  <span className="member-clock" title={`${p.timeZone}: ${label}`}>
+                    <span className="member-clock-icon" aria-hidden="true">{icon}</span>
+                    <span className="member-time">{local.toFormat('HH:mm')}</span>
+                    <span className="visually-hidden">local time, {label}</span>
+                  </span>
+                  <div className="member-actions">
+                    <button
+                      type="button"
+                      className="btn btn-icon"
+                      onClick={() => setEditingId(p.id)}
+                      aria-label={`Edit ${p.name}`}
+                      title="Edit"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-danger"
+                      onClick={() => remove(p)}
+                      disabled={lastOne}
+                      aria-label={`Remove ${p.name}`}
+                      title={lastOne ? 'A squad needs at least one player' : 'Remove'}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
-      {lastOne && <p className="hint">A squad needs at least one player — add someone before removing the last one.</p>}
 
-      <h3 className="subheading">Add a player</h3>
-      <ParticipantForm submitLabel="+ Add player" onSubmit={addParticipant} />
+      {removed && (
+        <p className="undo-bar" role="status">
+          <span>{removed.p.name} left the squad.</span>
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => {
+              restoreParticipant(removed.p, removed.index);
+              setRemoved(null);
+            }}
+          >
+            Undo
+          </button>
+        </p>
+      )}
+      {lastOne && <p className="hint">A squad needs at least one player. Add someone before removing the last one.</p>}
 
-      <button type="button" className="btn btn-ghost" onClick={resetToDemoTeam}>
-        Reset to demo team
+      <div className="add-player">
+        <h3 className="subheading">+ Add a player</h3>
+        <ParticipantForm submitLabel="Add player" onSubmit={addParticipant} />
+      </div>
+
+      <button
+        type="button"
+        className={`btn btn-ghost${confirmReset ? ' btn-ghost-warn' : ''}`}
+        onClick={reset}
+      >
+        {confirmReset ? 'Replace your squad with the demo team? Click again' : 'Reset to demo team'}
       </button>
     </div>
   );

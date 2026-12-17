@@ -59,8 +59,9 @@ export default function ThemeGenerator() {
 
   return (
     <div className="theme-generator">
+      <p className="step-intro">A ready-made 40-minute plan: a quick icebreaker, one main game and a dress code. Not feeling it? Shuffle.</p>
       {theme && (
-        <article className="theme-card" aria-live="polite">
+        <article key={theme.name} className={`theme-card${loading ? ' theme-card-loading' : ''}`} aria-live="polite">
           <div className="theme-card-head">
             <h3 className="theme-name">{theme.name}</h3>
             <span className={`theme-source theme-source-${theme.source}`}>
@@ -83,13 +84,17 @@ export default function ThemeGenerator() {
         </article>
       )}
 
-      <button type="button" className="btn btn-primary" onClick={shuffle} disabled={loading} aria-busy={loading}>
-        {loading ? 'Thinking…' : 'Shuffle'}
-      </button>
+      <div className="theme-actions">
+        <button type="button" className="btn btn-primary btn-shuffle" onClick={shuffle} disabled={loading} aria-busy={loading}>
+          <span className={`dice${loading ? ' dice-rolling' : ''}`} aria-hidden="true">🎲</span>
+          {loading ? (apiKey ? 'Asking Claude…' : 'Rolling…') : 'Shuffle theme'}
+        </button>
+        {apiKey && <span className="hint-muted">AI themes on</span>}
+      </div>
       {notice && <p className="hint" role="status">{notice}</p>}
 
       <details className="ai-settings">
-        <summary>AI themes</summary>
+        <summary>⚙ AI themes (optional)</summary>
         <p className="hint">
           Optional: paste your own Anthropic API key to get themes from Claude. It is stored only in this browser
           (localStorage key <code>{API_KEY_STORAGE_KEY}</code>) and sent only to Anthropic.

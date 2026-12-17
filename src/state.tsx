@@ -29,6 +29,7 @@ export interface AppState {
   addParticipant: (p: Omit<Participant, 'id'>) => void;
   updateParticipant: (id: string, changes: Partial<Omit<Participant, 'id'>>) => void;
   removeParticipant: (id: string) => void;
+  restoreParticipant: (p: Participant, index: number) => void;
   resetToDemoTeam: () => void;
   selectedSlot: SelectedSlot | null;
   setSelectedSlot: (slot: SelectedSlot | null) => void;
@@ -110,6 +111,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     updateParticipant: (id, changes) =>
       setTeam((t) => t.map((p) => (p.id === id ? { ...p, ...changes } : p))),
     removeParticipant: (id) => setTeam((t) => (t.length > 1 ? t.filter((p) => p.id !== id) : t)),
+    restoreParticipant: (p, index) =>
+      setTeam((t) => (t.some((x) => x.id === p.id) ? t : [...t.slice(0, index), p, ...t.slice(index)])),
     resetToDemoTeam: () => setTeam(DEMO_TEAM),
     selectedSlot,
     setSelectedSlot,
